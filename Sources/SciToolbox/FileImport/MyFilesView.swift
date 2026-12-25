@@ -212,6 +212,12 @@ final class ImportedDataStore: ObservableObject {
         save()
     }
 
+    /// H1 备份恢复：用指定数据覆盖全部导入文件。
+    func restoreAll(_ items: [ImportedFile]) {
+        files = items
+        save()
+    }
+
     // MARK: - Parsing（M6：使用完整解析器）
 
     private func parseFile(content: String, format: String, filename: String) -> OfflineDetail {

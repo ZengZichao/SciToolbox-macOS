@@ -68,14 +68,14 @@
       <div class="brand-name">SciToolbox</div>
     </div>
     <h1>支持</h1>
-    <p class="meta">macOS 15.0 或更高版本　·　版本 1.0.0</p>
+    <p class="meta">macOS 15.0 或更高版本　·　版本 1.0.2</p>
   </div>
 </header>
 
 <main>
 <div class="wrap">
 
-  <p class="lede">SciToolbox 把 UniProt、PDB、AlphaFold、PubMed、NCBI、Ensembl、KEGG、GO、Pfam、BacDive、GBIF、Europe PMC、GTDB 等公开学术数据库聚合成一个界面，让你用一次检索同时覆盖多个库。</p>
+  <p class="lede">SciToolbox 把 UniProt、PDB、AlphaFold、PubMed、NCBI、Ensembl、KEGG、GO、Pfam、BacDive、GBIF、Europe PMC、GTDB 等公开学术数据库聚合成一个界面，让你用一次检索同时覆盖多个库；并内置可离线使用的生物信息学本地工具。</p>
 
   <div class="grid">
     <div class="stat"><div class="n">15</div><div class="l">个公开学术数据库</div></div>
@@ -86,11 +86,27 @@
   <h2>系统要求</h2>
   <ul>
     <li>macOS 15.0（Sequoia）或更高版本</li>
-    <li>需要联网才能检索（应用不含任何离线数据库副本）</li>
+    <li>检索公开数据库需要联网（应用不含离线数据库副本）</li>
+    <li>本地工具、内置示例、离线收藏快照与本地搜索可断网使用</li>
     <li>支持 Apple 芯片与 Intel 处理器</li>
   </ul>
 
   <h2>常见问题</h2>
+
+  <div class="card">
+    <h3>断网时能做什么？</h3>
+    <p>断网时仍可使用本地工具（反向互补、GC 含量、翻译、FASTA 重排 / 去重、全局与局部比对、蛋白理化性质、批量识别）、内置示例数据、收藏的离线详情快照、本地全文搜索，以及 FASTA / FASTQ / GenBank / GFF3 文件导入解析。</p>
+  </div>
+
+  <div class="card">
+    <h3>本地搜索会搜哪些内容？</h3>
+    <p>侧边栏「本地搜索」基于本机 SQLite FTS5 索引，搜索你的收藏、项目集合与结果集的标题、内容与备注，断网同样可用；索引文件仅保存在本机，不会上传。</p>
+  </div>
+
+  <div class="card">
+    <h3>如何导入本地文件？</h3>
+    <p>在侧边栏打开「我的文件」→「导入文件」，支持 FASTA、FASTQ、GenBank 与 GFF3。应用只读取你通过系统面板明确选择的文件，解析摘要保存在本机，不修改原始文件，也不会上传。你也可以在 Finder 中双击关联格式的文件直接打开。</p>
+  </div>
 
   <div class="card">
     <h3>检索没有结果，或者提示网络错误</h3>
@@ -104,8 +120,8 @@
   </div>
 
   <div class="card">
-    <h3>我的收藏和历史记录存在哪里？</h3>
-    <p>全部保存在你自己的 Mac 上，位于应用沙盒容器内。没有任何内容上传到服务器，详见 <a href="privacy.html">隐私政策</a>。你可以用「设置」里的数据管理功能清除，也可以直接删除应用来彻底移除全部数据。</p>
+    <h3>我的收藏、结果集与导入文件存在哪里？</h3>
+    <p>全部保存在你自己的 Mac 上，位于应用沙盒容器内；收藏与项目集合的标题还会写入本机 Spotlight 索引便于系统搜索。没有任何内容上传到服务器，详见 <a href="privacy.html">隐私政策</a>。你可以用「设置」里的数据管理功能清除或重置，也可以直接删除应用来移除应用数据。</p>
   </div>
 
   <div class="card">

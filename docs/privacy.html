@@ -99,7 +99,7 @@
       <div class="brand-name">SciToolbox</div>
     </div>
     <h1>隐私政策</h1>
-    <p class="meta">生效日期：2026 年 9 月 16 日　·　最近更新：2026 年 9 月 16 日</p>
+    <p class="meta">生效日期：2026 年 9 月 16 日　·　最近更新：2026 年 12 月 25 日</p>
   </div>
 </header>
 
@@ -109,7 +109,7 @@
   <p class="lede">SciToolbox 不采集你的任何个人数据。它没有账号系统、没有分析统计、没有崩溃上报，也不含任何广告或追踪组件。你的全部使用数据只保存在你自己的 Mac 上。</p>
 
   <div class="callout">
-    <p><strong>一句话总结：</strong>这个应用不知道你是谁，也不会试图知道。它只是一个查询公开学术数据库的本地客户端。</p>
+    <p><strong>一句话总结：</strong>这个应用不知道你是谁，也不会试图知道。它是一个查询公开学术数据库、并提供离线本地工具的本地客户端。</p>
   </div>
 
   <h2>1. 我们不采集哪些数据</h2>
@@ -129,17 +129,20 @@
       <tr><th>数据类型</th><th>用途</th><th>存储位置</th></tr>
     </thead>
     <tbody>
-      <tr><td>收藏</td><td>标记你关注的检索条目</td><td>本机 UserDefaults</td></tr>
+      <tr><td>收藏</td><td>标记你关注的检索条目，并保存离线详情快照</td><td>本机 UserDefaults</td></tr>
       <tr><td>搜索历史</td><td>快速找回此前的检索</td><td>本机 UserDefaults</td></tr>
       <tr><td>项目集合</td><td>把条目组织成课题并写备注</td><td>本机 UserDefaults</td></tr>
+      <tr><td>结果集与导入文件</td><td>保存命名的检索结果集；保存导入文件的解析摘要（原始文件不会被修改或复制）</td><td>本机 UserDefaults</td></tr>
       <tr><td>偏好设置</td><td>外观、侧栏密度、语言等</td><td>本机 UserDefaults</td></tr>
+      <tr><td>本地全文搜索索引</td><td>为收藏、项目集合与结果集建立 SQLite FTS5 索引，用于断网搜索</td><td>本机 Application Support/SciToolbox/search.db</td></tr>
+      <tr><td>Spotlight 索引</td><td>把收藏与项目集合的标题、来源写入 macOS 系统 Spotlight 索引，便于系统搜索</td><td>本机 Spotlight 索引，由 macOS 系统管理</td></tr>
       <tr><td>接口响应缓存</td><td>减少重复请求、加快二次打开</td><td>本机缓存目录，2 小时后自动过期</td></tr>
     </tbody>
   </table>
-  <p>删除应用即可完整清除上述全部数据。你也可以在应用内「设置」中随时手动清除收藏、历史或缓存。</p>
+  <p>本地工具（序列计算、比对、蛋白理化性质等）完全在内存中运行，不会保存你输入的内容。删除应用会移除应用沙盒内的全部数据；系统 Spotlight 索引由 macOS 管理。你也可以在应用内「设置」中随时手动清除或重置本地数据。</p>
 
   <h2>3. 网络请求说明</h2>
-  <p>SciToolbox 是一个只读的公开学术数据库客户端。当你发起检索时，应用会把你输入的<strong>检索关键词或编号</strong>通过 HTTPS 直接发送给对应的公开数据库接口，并取回结果。这是应用实现其唯一功能所必需的。</p>
+  <p>SciToolbox 是一个只读的公开学术数据库客户端。当你发起检索时，应用会把你输入的<strong>检索关键词或编号</strong>通过 HTTPS 直接发送给对应的公开数据库接口，并取回结果。这是应用实现检索功能所必需的。本地工具、本地搜索、离线收藏快照与内置示例不会产生任何网络请求。</p>
   <p>需要明确的是：</p>
   <ul>
     <li>请求<strong>直接由你的 Mac 发往数据库服务器</strong>，不经过开发者或任何中间服务器。</li>
@@ -173,10 +176,10 @@
   <p>上述数据库各自的隐私实践由其运营方负责，不受本政策约束。建议你在使用相应数据库时查阅其各自的隐私条款。</p>
 
   <h2>4. 文件访问</h2>
-  <p>当你使用导出功能（CSV / JSON / BibTeX / RIS / FASTA）时，应用会弹出系统的保存对话框，<strong>由你主动选择</strong>保存位置。应用只能写入你明确指定的那一个文件，无法读取或写入其他任何位置。</p>
+  <p>当你导入本地文件（FASTA / FASTQ / GenBank / GFF3）时，应用会通过系统打开面板<strong>只读取你明确选择</strong>的文件，解析摘要保存在本机，原始文件不会被修改或上传。当你使用导出功能（CSV / JSON / BibTeX / RIS / FASTA）时，应用会弹出系统的保存对话框，<strong>由你主动选择</strong>保存位置。应用只能读写你明确指定的文件，无法访问其他任何位置。</p>
 
   <h2>5. 第三方组件</h2>
-  <p>SciToolbox 不包含任何第三方分析、广告或追踪 SDK。应用使用 Apple 系统框架（SwiftUI、Foundation、AppKit、CryptoKit）构建。</p>
+  <p>SciToolbox 不包含任何第三方分析、广告或追踪 SDK。应用使用 Apple 系统框架（SwiftUI、Foundation、AppKit、Network、UniformTypeIdentifiers、SQLite3、CoreSpotlight、Charts、CryptoKit）构建。</p>
 
   <h2>6. 儿童隐私</h2>
   <p>本应用不面向儿童设计，也不会有意采集儿童的任何信息。由于应用本身不采集任何个人信息，因此不存在此类风险。</p>
@@ -195,7 +198,7 @@
 
   <div class="en" lang="en">
     <h2>Privacy Policy (English)</h2>
-    <p class="meta">Effective date: September 16, 2026　·　Last updated: September 16, 2026</p>
+    <p class="meta">Effective date: September 16, 2026　·　Last updated: December 25, 2026</p>
 
     <p class="lede">SciToolbox does not collect any personal data. It has no account system, no analytics, no crash reporting, and contains no advertising or tracking components. All of your data stays on your own Mac.</p>
 
@@ -203,17 +206,17 @@
     <p>SciToolbox does not collect, upload, or store on any server: names, email addresses, phone numbers, or any account credentials; device or advertising identifiers (IDFA/IDFV); location data; contacts, calendar, photos, microphone, or camera data (the app does not request these permissions); or usage analytics, behavioral telemetry, or crash logs.</p>
 
     <h3>2. Where your data is stored</h3>
-    <p>All data is stored locally inside the macOS app sandbox container (<code>~/Library/Containers/com.scitoolbox.app/</code>). Favorites, search history, project collections, and preferences are stored in local <code>UserDefaults</code>. Cached API responses are stored in the local cache directory and expire automatically after two hours. Deleting the app removes all of this data completely.</p>
+    <p>All data is stored locally inside the macOS app sandbox container (<code>~/Library/Containers/com.scitoolbox.app/</code>). Favorites (including offline detail snapshots), search history, project collections, result sets, imported-file summaries, and preferences are stored in local <code>UserDefaults</code>. A local SQLite FTS5 index for offline full-text search is stored at <code>Application Support/SciToolbox/search.db</code>. Spotlight indexes for favorites and collections are stored locally and managed by macOS. Cached API responses are stored in the local cache directory and expire automatically after two hours. Local tools run entirely in memory and do not store their input. Deleting the app removes all data in the app sandbox; the system Spotlight index is managed by macOS. You can also clear or reset all local data at any time in Settings.</p>
 
     <h3>3. Network requests</h3>
-    <p>SciToolbox is a read-only client for public academic databases. When you run a search, the app sends your search keywords or accession numbers directly over HTTPS to the relevant public database API and retrieves the results. These requests go directly from your Mac to the database servers — they do not pass through the developer or any intermediary server. The developer cannot access the content of these requests and cannot associate them with your identity. The app bundles no API keys; every endpoint is public. Requests are used only to serve the current search in real time.</p>
+    <p>SciToolbox is a read-only client for public academic databases. When you run a search, the app sends your search keywords or accession numbers directly over HTTPS to the relevant public database API and retrieves the results. These requests go directly from your Mac to the database servers — they do not pass through the developer or any intermediary server. The developer cannot access the content of these requests and cannot associate them with your identity. The app bundles no API keys; every endpoint is public. Requests are used only to serve the current search in real time. Local tools, local search, saved offline snapshots, and bundled sample entries make no network requests.</p>
     <p>The app communicates only with the following HTTPS domains: rest.uniprot.org, www.uniprot.org, data.rcsb.org, search.rcsb.org, www.rcsb.org, cdn.rcsb.org, alphafold.ebi.ac.uk, eutils.ncbi.nlm.nih.gov, www.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, www.europepmc.org, www.ebi.ac.uk, rest.ensembl.org, www.ensembl.org, rest.kegg.jp, www.kegg.jp, api.bacdive.dsmz.de, bacdive.dsmz.de, api.gbif.org, www.gbif.org, gtdb-api.ecogenomic.org, gtdb.ecogenomic.org, and doi.org. The privacy practices of these databases are governed by their own operators, not by this policy.</p>
 
     <h3>4. File access</h3>
-    <p>When you export data (CSV, JSON, BibTeX, RIS, FASTA), the app presents the system save panel so that you choose the destination yourself. The app can write only to the file you explicitly select.</p>
+    <p>When you import a local file (FASTA, FASTQ, GenBank, GFF3), the app reads only the file you explicitly select through the system open panel; the parsed summary is stored locally and the original file is never modified or uploaded. When you export data (CSV, JSON, BibTeX, RIS, FASTA), the app presents the system save panel so that you choose the destination yourself. The app can read or write only the files you explicitly select and cannot access any other location.</p>
 
     <h3>5. Third-party components</h3>
-    <p>SciToolbox contains no third-party analytics, advertising, or tracking SDKs. It is built on Apple system frameworks (SwiftUI, Foundation, AppKit, CryptoKit).</p>
+    <p>SciToolbox contains no third-party analytics, advertising, or tracking SDKs. It is built on Apple system frameworks (SwiftUI, Foundation, AppKit, Network, UniformTypeIdentifiers, SQLite3, CoreSpotlight, Charts, CryptoKit).</p>
 
     <h3>6. Children's privacy</h3>
     <p>The app is not directed at children and does not knowingly collect information from children. Since the app collects no personal information at all, no such risk exists.</p>

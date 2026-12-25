@@ -14,6 +14,8 @@ struct SettingsView: View {
     @StateObject private var history = SearchHistory.shared
     @StateObject private var favorites = LocalFavorites.shared
     @StateObject private var collections = CollectionStore.shared
+    @StateObject private var resultSets = ResultSetStore.shared
+    @StateObject private var importedFiles = ImportedDataStore.shared
     @StateObject private var appLanguage = AppLanguage.shared
     /// P0-1 / P2-12：清除类操作确认
     @State private var confirmClearCache = false
@@ -90,7 +92,8 @@ struct SettingsView: View {
                 Button(L10n.t(.exportAllData)) {
                     exportAllData()
                 }
-                .disabled(favorites.favorites.isEmpty && history.entries.isEmpty && collections.collections.isEmpty)
+                .disabled(favorites.favorites.isEmpty && history.entries.isEmpty && collections.collections.isEmpty
+                          && resultSets.resultSets.isEmpty && importedFiles.files.isEmpty)
                 // E16：重置应用
                 Button(L10n.t(.resetApp), role: .destructive) {
                     confirmResetAll = true
@@ -233,19 +236,23 @@ struct SettingsView: View {
         }
     }
 
-    /// E16：导出全部本地数据（收藏 + 历史 + 集合）为单一 JSON。
+    /// E16：导出全部本地数据（收藏 + 历史 + 集合 + 结果集 + 导入文件）为单一 JSON。
     private func exportAllData() {
         struct Bundle: Encodable {
             let exportedAt: Date
             let favorites: [FavoriteItem]
             let history: [HistoryEntry]
             let collections: [SciCollection]
+            let resultSets: [ResultSet]
+            let importedFiles: [ImportedFile]
         }
         let bundle = Bundle(
             exportedAt: Date(),
             favorites: favorites.favorites,
             history: history.entries,
-            collections: collections.collections
+            collections: collections.collections,
+            resultSets: resultSets.resultSets,
+            importedFiles: importedFiles.files
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -266,6 +273,10 @@ struct SettingsView: View {
         favorites.clearAll()
         history.clearAll()
         collections.clearAll()
+        resultSets.clearAll()
+        importedFiles.clearAll()
+        LocalSearchIndex.shared.clearAll()
+        SpotlightIndexer.shared.clearAll()
         ResponseCache.shared.clear()
         Clipboard.showToast(L10n.t(.dataReset))
     }

@@ -4,6 +4,24 @@ All notable changes are documented here. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.0.2] — Mac App Store 复核版本
+
+### 新增
+- **离线本地工具**：反向互补、GC 含量、翻译、FASTA 重排 / 去重、全局与局部序列比对、蛋白理化性质、批量识别。
+- **本地文件导入**：FASTA / FASTQ / GenBank / GFF3 解析，支持「我的文件」与文件双击关联。
+- **结果集与统计**：搜索结果保存为命名结果集，支持并集 / 交集 / 差集与 Swift Charts 统计图。
+- **本地全文搜索**：SQLite FTS5 索引收藏、项目集合与结果集，侧边栏「本地搜索」断网可用。
+- **离线收藏快照**：收藏时保存完整详情快照，可离线查看，断网或请求失败时自动回退。
+- **系统集成**：`scitoolbox://` URL Scheme、服务菜单、Spotlight 索引与结果跳转、Dock 菜单、剪贴板智能识别（默认关闭）、备份与恢复。
+- **首启引导与示例数据**：首次启动三步引导，首页内置离线示例与快捷动作。
+
+### 修复
+- 关闭主窗口后可通过 File ▸ New Window (⌘N)、Window ▸ Show Main Window、Dock 菜单或点击 Dock 图标重新打开。
+- 修复设置中「重置应用」未清空结果集、导入文件、本地搜索索引与 Spotlight 索引的问题。
+- 修复备份未包含导入文件的问题。
+- 修复 FTS5 建表语句导致本地搜索索引无法创建的问题。
+- 修复首启引导重置未生效、剪贴板监听重启后未自动恢复的问题。
+
 ## [1.0.0] — current（Mac App Store 首发）
 
 面向 Mac App Store 的全新首发版本。聚合 15 个公开学术数据库，一站式检索生命科学文献与数据。

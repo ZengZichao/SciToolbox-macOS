@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - BackupArchive（H1：备份归档模型）
 
-/// 全量备份归档——收藏 + 历史 + 集合 + 结果集 + 设置子集。
+/// 全量备份归档——收藏 + 历史 + 集合 + 结果集 + 导入文件 + 设置子集。
 /// 用于 NSSavePanel 导出 / NSOpenPanel 恢复。
 /// CodingKeys 与 encode/decode 在 SystemIntegration.swift 中手动实现（含 iso8601 日期）。
 struct BackupArchive: Codable {
@@ -12,6 +12,7 @@ struct BackupArchive: Codable {
     var history: [HistoryEntry]
     var collections: [SciCollection]
     var resultSets: [ResultSet]
+    var importedFiles: [ImportedFile]
     /// 已知 UserDefaults 键白名单导出（仅非敏感偏好设置）。
     var settings: [String: String]
 
@@ -22,16 +23,19 @@ struct BackupArchive: Codable {
         self.history = SearchHistory.shared.entries
         self.collections = CollectionStore.shared.collections
         self.resultSets = ResultSetStore.shared.resultSets
+        self.importedFiles = ImportedDataStore.shared.files
         self.settings = BackupArchive.exportSettings()
     }
 
     init(favorites: [FavoriteItem], history: [HistoryEntry], collections: [SciCollection],
-         resultSets: [ResultSet], settings: [String: String], exportedAt: Date = Date()) {
+         resultSets: [ResultSet], importedFiles: [ImportedFile] = [],
+         settings: [String: String], exportedAt: Date = Date()) {
         self.exportedAt = exportedAt
         self.favorites = favorites
         self.history = history
         self.collections = collections
         self.resultSets = resultSets
+        self.importedFiles = importedFiles
         self.settings = settings
     }
 
