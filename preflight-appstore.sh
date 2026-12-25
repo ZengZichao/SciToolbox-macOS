@@ -71,7 +71,7 @@ d=plistlib.load(open('/System/Library/CoreServices/CoreTypes.bundle/Contents/Inf
 print('\n'.join(sorted(set(re.findall(r'public\.app-category\.[a-z0-9-]+', repr(d))))))
 " 2>/dev/null)
     if printf '%s\n' "$VALID" | grep -qx "$CAT"; then
-        ok "$CAT（在系统合法表中）"
+        ok "${CAT}（在系统合法表中）"
     else
         bad "$CAT 不是合法 UTI —— 会导致 ITMS 校验失败（常见错值：educational ≠ education）"
     fi
@@ -111,7 +111,7 @@ except Exception: pass")
         printf '%s' "$ALLOWED" | grep -qw "$k" || EXTRA="$EXTRA $k"
     done <<< "$KEYS"
     if [ -n "$EXTRA" ]; then
-        bad "存在非法顶层键：$EXTRA（只允许那四个）"
+        bad "存在非法顶层键：${EXTRA}（只允许那四个）"
     else
         ok "顶层键均为合法键"
     fi
@@ -137,9 +137,15 @@ fi
 printf '%s' "$ENT" | grep -q "network.client=True" && ok "network.client = True" || warn "未声明 network.client（若需联网则必须开启）"
 printf '%s' "$ENT" | grep -q "user-selected" && ok "files.user-selected.read-write 已声明" || note "未声明 user-selected（仅导出功能需要）"
 
-codesign -d --verbose=4 "$APP" 2>&1 | grep -q "flags=.*runtime" && ok "硬连运行时已开启" || bad "未开启硬连运行时（--options runtime）"
+SIGINFO=$(codesign -d --verbose=4 "$APP" 2>&1 || true)
+if printf '%s\n' "$SIGINFO" | grep -q "flags=.*runtime"; then
+    ok "硬连运行时已开启"
+else
+    bad "未开启硬连运行时（--options runtime）"
+fi
 
-if codesign -d --entitlements - "$APP" 2>/dev/null | grep -qi "get-task-allow"; then
+ENTRAW=$(codesign -d --entitlements - "$APP" 2>/dev/null || true)
+if printf '%s\n' "$ENTRAW" | grep -qi "get-task-allow"; then
     bad "含 get-task-allow —— 发行包不允许携带"
 else
     ok "无 get-task-allow"
