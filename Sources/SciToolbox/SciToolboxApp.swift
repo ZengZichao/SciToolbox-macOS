@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import CoreSpotlight
 
 // MARK: - SciToolbox App Entry (minimal)
 
@@ -39,7 +40,9 @@ struct SciToolboxApp: App {
                 .onAppear {
                     Appearance.apply(appearance)
                     ThinScrollbar.apply()
+                    ClipboardMonitor.shared.startIfEnabled()
                 }
+                .background(WindowOpenerRegistrar())
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -122,6 +125,19 @@ struct SciToolboxApp: App {
         Settings {
             SettingsView()
         }
+    }
+}
+
+// MARK: - WindowOpenerRegistrar（把 SwiftUI openWindow 动作桥接给 AppDelegate / Dock 菜单）
+
+struct WindowOpenerRegistrar: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Color.clear
+            .onAppear {
+                AppDelegate.openMainWindowHandler = { openWindow(id: "main") }
+            }
     }
 }
 
@@ -384,6 +400,16 @@ struct ContentView: View {
                                 isIndented: true
                             ) {
                                 selectTool("collections")
+                            }
+                            SidebarItemView(
+                                icon: "magnifyingglass",
+                                text: L10n.t(.localSearchTitle),
+                                color: Theme.accent,
+                                isSelected: selectedToolId == "localSearch",
+                                density: density,
+                                isIndented: true
+                            ) {
+                                selectTool("localSearch")
                             }
                         }
 
@@ -727,6 +753,7 @@ struct ContentView: View {
         case "favorites": return L10n.t(.favorites)
         case "history": return L10n.t(.history)
         case "collections": return L10n.t(.collections)
+        case "localSearch": return L10n.t(.localSearchTitle)
         case "settings": return L10n.t(.settings)
         case "global": return L10n.t(.globalSearch)
         case "localTools": return L10n.t(.localToolsSection)
@@ -834,6 +861,9 @@ struct ContentView: View {
                     selectTool(id)
                 })
                 .id("collections")
+            } else if toolId == "localSearch" {
+                LocalSearchView()
+                    .id("localSearch")
             } else if toolId == "global" {
                 // P1-4：全库搜索
                 GlobalSearchScreen(
@@ -1248,6 +1278,16 @@ struct ContentView: View {
             }
         }
 
+        // B1：断网时若有收藏离线快照，直接离线展示
+        if !NetworkMonitor.shared.isOnline,
+           let snap = favorites.favorite(toolId: provider.id, itemId: itemId)?.offlineDetail {
+            detailFetchTask = nil
+            detailModel = snap.toDetailModel()
+            detailLoading = false
+            Clipboard.showToast(L10n.t(.showingOfflineSnapshot))
+            return
+        }
+
         detailFetchTask = Task {
             do {
                 let model = try await provider.detail(id: itemId, context: extra)
@@ -1264,8 +1304,15 @@ struct ContentView: View {
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
                     guard !Task.isCancelled else { return }
-                    self.detailError = error.localizedDescription
-                    self.detailLoading = false
+                    if let snap = self.favorites.favorite(toolId: provider.id, itemId: itemId)?.offlineDetail {
+                        self.detailModel = snap.toDetailModel()
+                        self.detailError = nil
+                        self.detailLoading = false
+                        Clipboard.showToast(L10n.t(.showingOfflineSnapshot))
+                    } else {
+                        self.detailError = error.localizedDescription
+                        self.detailLoading = false
+                    }
                 }
             }
         }
@@ -1508,6 +1555,9 @@ struct ShortcutReferenceSheet: View {
 /// - G4: NSServices（readSelectionFromPasteboard）
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
+    /// 由 WindowOpenerRegistrar 注入；关窗后通过菜单 / Dock / 点 Dock 图标重开主窗口。
+    static var openMainWindowHandler: (() -> Void)?
+
     // D4: Dock 菜单 —— 右键 Dock 图标显示工具直达 + 新建窗口
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
@@ -1545,7 +1595,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func dockNewWindow(_ sender: Any?) {
-        NotificationCenter.default.post(name: .navigateToTool, object: nil, userInfo: ["toolId": "home"])
+        NSApp.activate(ignoringOtherApps: true)
+        if let open = AppDelegate.openMainWindowHandler {
+            open()
+        } else {
+            NotificationCenter.default.post(name: .navigateToTool, object: nil, userInfo: ["toolId": "home"])
+        }
+    }
+
+    // 点击 Dock 图标且无可见窗口时重开主窗口
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag, let open = AppDelegate.openMainWindowHandler {
+            open()
+        }
+        return true
     }
 
     @objc private func dockOpenLocalTools(_ sender: Any?) {
@@ -1567,6 +1630,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 路由到文件导入
             NotificationCenter.default.post(name: .openMyFiles, object: nil, userInfo: ["url": url])
         }
+    }
+
+    // D3: Spotlight 搜索结果点击 → 跳到收藏 / 集合页
+    func application(_ application: NSApplication, continue userActivity: NSUserActivity,
+                     restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void) -> Bool {
+        guard userActivity.activityType == CSSearchableItemActionType,
+              let identifier = userActivity.userInfo?[CSSearchableItemActivityIdentifier] as? String else {
+            return false
+        }
+        let target = identifier.hasPrefix("collection-") ? "collections" : "favorites"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            NSApp.activate(ignoringOtherApps: true)
+            NotificationCenter.default.post(name: .navigateToTool, object: nil, userInfo: ["toolId": target])
+        }
+        return true
     }
 
     // G4: NSServices — 从任意 App 选中文本右键「在 SciToolbox 中识别」

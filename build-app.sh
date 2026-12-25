@@ -17,8 +17,8 @@ cd "$(dirname "$0")"
 
 APP_NAME="SciToolbox"
 BUNDLE_ID="com.scitoolbox.app"
-MARKETING_VERSION="1.0.0"
-BUILD_NUMBER="1"
+MARKETING_VERSION="1.0.2"
+BUILD_NUMBER="3"
 MIN_MACOS="15.0"
 
 BUILD_DIR="build"

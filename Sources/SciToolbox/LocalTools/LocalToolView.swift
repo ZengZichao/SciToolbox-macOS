@@ -1,8 +1,8 @@
 import SwiftUI
 
-// MARK: - LocalToolView（本地工具通用骨架 UI）
+// MARK: - LocalToolView（本地工具通用 UI）
 
-/// 本地工具的通用渲染骨架：输入区 → 工具栏 → 结果区。
+/// 本地工具的通用渲染视图：输入区 → 工具栏 → 结果区。
 /// 所有本地工具共用此视图，通过 `LocalTool.run` 闭包驱动结果渲染。
 struct LocalToolView: View {
     let tool: LocalTool

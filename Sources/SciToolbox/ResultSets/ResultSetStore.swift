@@ -104,6 +104,7 @@ final class ResultSetStore: ObservableObject {
 
     init() {
         load()
+        LocalSearchIndex.shared.syncResultSets(resultSets)
     }
 
     // MARK: - CRUD
@@ -168,5 +169,6 @@ final class ResultSetStore: ObservableObject {
         if let data = try? JSONEncoder().encode(resultSets) {
             UserDefaults.standard.set(data, forKey: key)
         }
+        LocalSearchIndex.shared.syncResultSets(resultSets)
     }
 }

@@ -94,6 +94,97 @@ struct SequenceTools {
         return result
     }
 
+    // MARK: - FASTA Formatting
+
+    /// 将 FASTA（或纯序列）按固定列宽重新换行。
+    static func wrapFASTA(_ input: String, width: Int = 60) -> String {
+        let w = max(1, width)
+        let normalized = input
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+        let lines = normalized.components(separatedBy: "\n")
+        var hasHeader = false
+        var header: String?
+        var sequence = ""
+        var output: [String] = []
+
+        func appendWrapped(_ seq: String, to out: inout [String]) {
+            var start = seq.startIndex
+            while start < seq.endIndex {
+                let end = seq.index(start, offsetBy: w, limitedBy: seq.endIndex) ?? seq.endIndex
+                out.append(String(seq[start..<end]))
+                start = end
+            }
+        }
+
+        func flush() {
+            guard let h = header else { return }
+            output.append(h)
+            appendWrapped(sequence, to: &output)
+            sequence = ""
+        }
+
+        for raw in lines {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix(">") {
+                flush()
+                hasHeader = true
+                header = line
+            } else {
+                sequence += line.filter { !$0.isWhitespace }
+            }
+        }
+        if hasHeader {
+            flush()
+        } else {
+            appendWrapped(sequence, to: &output)
+        }
+        return output.joined(separator: "\n")
+    }
+
+    /// 按序列内容去重（忽略大小写），保留首次出现的头行。
+    static func dedupFASTA(_ input: String) -> (output: String, total: Int, unique: Int) {
+        let normalized = input
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+        var entries: [(header: String, sequence: String)] = []
+        var currentHeader: String?
+        var currentSeq = ""
+
+        func flush() {
+            guard let h = currentHeader else { return }
+            entries.append((h, currentSeq))
+            currentSeq = ""
+        }
+
+        for raw in normalized.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix(">") {
+                flush()
+                currentHeader = line
+            } else {
+                currentSeq += line.filter { !$0.isWhitespace }
+            }
+        }
+        flush()
+
+        if entries.isEmpty {
+            let seq = normalized.filter { !$0.isWhitespace }
+            guard !seq.isEmpty else { return ("", 0, 0) }
+            return (">sequence\n\(seq)", 1, 1)
+        }
+
+        var seen = Set<String>()
+        var unique: [(header: String, sequence: String)] = []
+        for entry in entries {
+            if seen.insert(entry.sequence.uppercased()).inserted {
+                unique.append(entry)
+            }
+        }
+        let output = unique.map { "\($0.header)\n\($0.sequence)" }.joined(separator: "\n")
+        return (output, entries.count, unique.count)
+    }
+
     // MARK: - Codon Tables
 
     private static let standardTable: [String: Character] = [

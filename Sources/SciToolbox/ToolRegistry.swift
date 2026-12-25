@@ -87,7 +87,7 @@ final class ToolRegistry: ObservableObject, @unchecked Sendable {
             EuropePMCProvider(),
             GTDBOfficialProvider()
         ]
-        // 3.2：注册本地工具（M1 阶段填充具体工具，此处先注册骨架）
+        // 3.2：注册本地工具（离线可计算）
         localTools = LocalToolFactory.createAll()
     }
 

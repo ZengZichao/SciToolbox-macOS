@@ -96,6 +96,40 @@ enum LocalToolFactory {
                     )
                 }
             ),
+            // A2：FASTA 重排
+            LocalTool(
+                id: "fasta-wrap",
+                iconName: "text.alignleft",
+                color: Theme.categoryColor(.localTools),
+                titleKey: .fastaWrap,
+                inputHintKey: .localToolInputPlaceholder,
+                run: { input in
+                    let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let wrapped = SequenceTools.wrapFASTA(trimmed, width: 60)
+                    let headers = trimmed.components(separatedBy: .newlines)
+                        .filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix(">") }.count
+                    return LocalToolOutput(
+                        summaryRows: [("Sequences", "\(headers)"), ("Line width", "60")],
+                        richText: wrapped
+                    )
+                }
+            ),
+            // A2：FASTA 去重
+            LocalTool(
+                id: "fasta-dedup",
+                iconName: "scissors",
+                color: Theme.categoryColor(.localTools),
+                titleKey: .fastaDedup,
+                inputHintKey: .localToolInputPlaceholder,
+                run: { input in
+                    let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let result = SequenceTools.dedupFASTA(trimmed)
+                    return LocalToolOutput(
+                        summaryRows: [("Total", "\(result.total)"), ("Unique", "\(result.unique)")],
+                        richText: result.output
+                    )
+                }
+            ),
             // E1：全局比对
             LocalTool(
                 id: "align-global",

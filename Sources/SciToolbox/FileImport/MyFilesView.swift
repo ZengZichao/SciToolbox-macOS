@@ -5,7 +5,6 @@ import UniformTypeIdentifiers
 
 /// "我的文件"页面——展示已导入的本地文件列表，支持拖拽/选择导入。
 /// G2 文件双击打开时也路由到此页面。
-/// （M6 阶段会完善解析器与详情渲染，此处先提供骨架 UI。）
 struct MyFilesView: View {
     @EnvironmentObject var registry: ToolRegistry
     @StateObject private var importedStore = ImportedDataStore.shared
