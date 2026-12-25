@@ -148,6 +148,12 @@ final class ClipboardMonitor: ObservableObject {
         }
     }
 
+    /// 应用启动时：若此前已开启则恢复监听。
+    func startIfEnabled() {
+        guard isEnabled, timer == nil else { return }
+        start()
+    }
+
     func stop() {
         timer?.invalidate()
         timer = nil
@@ -176,38 +182,44 @@ final class ClipboardMonitor: ObservableObject {
 // MARK: - SpotlightIndexer (D3：Spotlight 索引)
 
 /// Spotlight 索引器——将收藏/集合条目索引到 Core Spotlight，仅本机索引。
+/// 收藏与集合 Store 在增删改时调用 `reindexFavorites` / `reindexCollections`。
 @MainActor
 final class SpotlightIndexer: ObservableObject {
     static let shared = SpotlightIndexer()
 
     @Published var indexedCount: Int = 0
 
+    private var favoriteCount = 0
+    private var collectionCount = 0
+
     private init() {}
 
-    /// 索引收藏条目
-    func indexFavorites(_ favorites: [FavoriteItem]) {
-        let items = favorites.map { fav -> CSSearchableItem in
+    /// 全量重建收藏索引（Store 增删改后调用）。
+    func reindexFavorites(_ favorites: [FavoriteItem]) {
+        favoriteCount = favorites.count
+        indexedCount = favoriteCount + collectionCount
+
+        let items: [CSSearchableItem] = favorites.map { fav in
             let attributeSet = CSSearchableItemAttributeSet(contentType: .text)
             attributeSet.title = fav.title
             attributeSet.contentDescription = fav.subtitle ?? fav.toolName
             attributeSet.keywords = [fav.toolName, fav.itemId]
-            let item = CSSearchableItem(
+            return CSSearchableItem(
                 uniqueIdentifier: "favorite-\(fav.id)",
                 domainIdentifier: "SciToolbox.favorites",
                 attributeSet: attributeSet
             )
-            return item
         }
 
-        CSSearchableIndex.default().indexSearchableItems(items) { [weak self] _ in
-            Task { @MainActor in
-                self?.indexedCount = items.count
-            }
+        let index = CSSearchableIndex.default()
+        index.deleteSearchableItems(withDomainIdentifiers: ["SciToolbox.favorites"]) { _ in
+            guard !items.isEmpty else { return }
+            index.indexSearchableItems(items) { _ in }
         }
     }
 
-    /// 索引集合条目
-    func indexCollections(_ collections: [SciCollection]) {
+    /// 全量重建集合条目索引。
+    func reindexCollections(_ collections: [SciCollection]) {
         var items: [CSSearchableItem] = []
         for col in collections {
             for entry in col.entries {
@@ -215,19 +227,20 @@ final class SpotlightIndexer: ObservableObject {
                 attributeSet.title = entry.title
                 attributeSet.contentDescription = "\(col.name) · \(entry.toolName)"
                 attributeSet.keywords = [entry.itemId, col.name]
-                let item = CSSearchableItem(
+                items.append(CSSearchableItem(
                     uniqueIdentifier: "collection-\(entry.id)",
                     domainIdentifier: "SciToolbox.collections",
                     attributeSet: attributeSet
-                )
-                items.append(item)
+                ))
             }
         }
+        collectionCount = items.count
+        indexedCount = favoriteCount + collectionCount
 
-        CSSearchableIndex.default().indexSearchableItems(items) { [weak self] _ in
-            Task { @MainActor in
-                self?.indexedCount += items.count
-            }
+        let index = CSSearchableIndex.default()
+        index.deleteSearchableItems(withDomainIdentifiers: ["SciToolbox.collections"]) { _ in
+            guard !items.isEmpty else { return }
+            index.indexSearchableItems(items) { _ in }
         }
     }
 
@@ -241,6 +254,8 @@ final class SpotlightIndexer: ObservableObject {
     /// 清空所有索引
     func clearAll() {
         CSSearchableIndex.default().deleteAllSearchableItems { _ in }
+        favoriteCount = 0
+        collectionCount = 0
         indexedCount = 0
     }
 }

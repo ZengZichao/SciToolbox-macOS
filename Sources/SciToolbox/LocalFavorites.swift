@@ -14,6 +14,8 @@ final class LocalFavorites: ObservableObject {
 
     init() {
         load()
+        LocalSearchIndex.shared.syncFavorites(favorites)
+        SpotlightIndexer.shared.reindexFavorites(favorites)
     }
 
     func toggle(toolId: String, toolName: String, itemId: String, title: String, subtitle: String? = nil) {
@@ -145,6 +147,8 @@ final class LocalFavorites: ObservableObject {
         if let data = try? JSONEncoder().encode(favorites) {
             UserDefaults.standard.set(data, forKey: key)
         }
+        LocalSearchIndex.shared.syncFavorites(favorites)
+        SpotlightIndexer.shared.reindexFavorites(favorites)
     }
 }
 

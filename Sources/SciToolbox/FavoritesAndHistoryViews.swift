@@ -16,6 +16,8 @@ struct FavoritesView: View {
     /// P1-8：行内编辑笔记
     @State private var editingNoteId: String? = nil
     @State private var noteDraft = ""
+    /// B1：离线快照查看
+    @State private var offlineItem: OfflineDetailIdentifiable?
 
     enum ExportFormat {
         case text, json
@@ -122,6 +124,9 @@ struct FavoritesView: View {
         } message: {
             Text(L10n.t(.confirmClearFavoritesMsg2))
         }
+        .sheet(item: $offlineItem) { item in
+            OfflineDetailSheet(detail: item.detail)
+        }
     }
 
     @ViewBuilder
@@ -183,6 +188,18 @@ struct FavoritesView: View {
                 .buttonStyle(PressableButtonStyle())
                 .help(L10n.t(.editNote))
                 .accessibilityLabel(L10n.t(.editNote))
+
+                // B1：离线查看完整快照（断网可用）
+                if let detail = fav.offlineDetail {
+                    Button(action: { offlineItem = OfflineDetailIdentifiable(detail: detail) }) {
+                        Image(systemName: "doc.text")
+                            .font(.system(size: 11))
+                            .foregroundColor(Theme.categoryColor(.localTools))
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .help(L10n.t(.viewOfflineSnapshot))
+                    .accessibilityLabel(L10n.t(.viewOfflineSnapshot))
+                }
 
                 // Quick re-open（P3-9：带 autoDetail 直接打开该条详情，少一次点击）
                 Button(action: {

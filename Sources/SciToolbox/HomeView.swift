@@ -145,6 +145,9 @@ struct HomeView: View {
                 quickActionCard(icon: "globe.asia.australia", title: L10n.t(.globalSearch), color: Theme.accent) {
                     onToolSelected?("global")
                 }
+                quickActionCard(icon: "magnifyingglass", title: L10n.t(.localSearchTitle), color: Theme.accent) {
+                    onToolSelected?("localSearch")
+                }
                 quickActionCard(icon: "tray.full", title: L10n.t(.saveAsResultSet), color: Theme.accent) {
                     onToolSelected?("resultSets")
                 }

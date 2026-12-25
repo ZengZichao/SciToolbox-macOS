@@ -19,7 +19,11 @@ final class CollectionStore: ObservableObject {
     /// 去重键：同一集合内 (toolId + itemId) 唯一
     private let dedupKey: (String, String) -> String = { "\($0)|\($1)" }
 
-    init() { load() }
+    init() {
+        load()
+        LocalSearchIndex.shared.syncCollections(collections)
+        SpotlightIndexer.shared.reindexCollections(collections)
+    }
 
     // MARK: - Collection 级操作
 
@@ -154,6 +158,8 @@ save()
         if let data = try? JSONEncoder().encode(collections) {
             UserDefaults.standard.set(data, forKey: key)
         }
+        LocalSearchIndex.shared.syncCollections(collections)
+        SpotlightIndexer.shared.reindexCollections(collections)
     }
 }
 

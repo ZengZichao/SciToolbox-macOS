@@ -107,6 +107,32 @@ final class LocalToolsTests: XCTestCase {
         XCTAssertEqual(bacterial, "M")
     }
 
+    // MARK: - FASTA Formatting
+
+    func testWrapFASTAWithHeader() {
+        let input = ">seq1\nACGTACGTAC"
+        XCTAssertEqual(SequenceTools.wrapFASTA(input, width: 4), ">seq1\nACGT\nACGT\nAC")
+    }
+
+    func testWrapFASTAPureSequence() {
+        XCTAssertEqual(SequenceTools.wrapFASTA("ACGTAC", width: 3), "ACG\nTAC")
+    }
+
+    func testDedupFASTAKeepsFirstOccurrence() {
+        let input = ">a\nACGT\n>b\nACGT\n>c\nTTTT"
+        let result = SequenceTools.dedupFASTA(input)
+        XCTAssertEqual(result.total, 3)
+        XCTAssertEqual(result.unique, 2)
+        XCTAssertEqual(result.output, ">a\nACGT\n>c\nTTTT")
+    }
+
+    func testDedupFASTACaseInsensitive() {
+        let input = ">a\nacgt\n>b\nACGT"
+        let result = SequenceTools.dedupFASTA(input)
+        XCTAssertEqual(result.unique, 1)
+        XCTAssertEqual(result.output, ">a\nacgt")
+    }
+
     // MARK: - Batch Accession
 
     func testBatchIdentifyMixed() {

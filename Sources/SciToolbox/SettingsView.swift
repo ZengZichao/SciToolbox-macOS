@@ -152,6 +152,7 @@ struct SettingsView: View {
                 LabeledContent(L10n.t(.osVersion), value: "macOS 15+")
                 Button(L10n.t(.revisitOnboarding)) {
                     UserDefaults.standard.set(false, forKey: "hasSeenOnboarding")
+                    UserDefaults.standard.set(false, forKey: "onboardingDone")
                     Clipboard.showToast(L10n.t(.onboardingHint))
                 }
                 Text(L10n.t(.aboutText))
