@@ -326,6 +326,7 @@ final class BackupManager: ObservableObject {
         SearchHistory.shared.restoreAll(archive.history)
         CollectionStore.shared.restoreAll(archive.collections)
         ResultSetStore.shared.restoreAll(archive.resultSets)
+        ImportedDataStore.shared.restoreAll(archive.importedFiles)
 
         // 恢复设置
         for (key, value) in archive.settings {
@@ -340,7 +341,7 @@ final class BackupManager: ObservableObject {
 
 extension BackupArchive {
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, exportedAt, favorites, history, collections, resultSets, settings
+        case schemaVersion, exportedAt, favorites, history, collections, resultSets, importedFiles, settings
     }
 
     init(from decoder: Decoder) throws {
@@ -351,6 +352,7 @@ extension BackupArchive {
         history = try c.decode([HistoryEntry].self, forKey: .history)
         collections = try c.decode([SciCollection].self, forKey: .collections)
         resultSets = try c.decode([ResultSet].self, forKey: .resultSets)
+        importedFiles = try c.decodeIfPresent([ImportedFile].self, forKey: .importedFiles) ?? []
         settings = try c.decode([String: String].self, forKey: .settings)
     }
 
@@ -362,6 +364,7 @@ extension BackupArchive {
         try c.encode(history, forKey: .history)
         try c.encode(collections, forKey: .collections)
         try c.encode(resultSets, forKey: .resultSets)
+        try c.encode(importedFiles, forKey: .importedFiles)
         try c.encode(settings, forKey: .settings)
     }
 }
